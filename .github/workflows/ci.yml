@@ -15,11 +15,11 @@ concurrency:
 jobs:
   ci:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
           persist-credentials: false
@@ -31,10 +31,28 @@ jobs:
             github.event.pull_request.user.login == 'illia-m-b-automation[bot]'
           )
         run: git diff --quiet HEAD^1 HEAD -- dist/
-      - uses: crate-ci/typos@276087d9a4f06398b3e04825487805e2d7375888 # v1.52.2
-      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
+      - uses: pnpm/setup@v3.2.0
         with:
           cache: true
           require-lockfile: true
           save-cache: ${{ github.event_name == 'push' }}
       - run: pnpm exec lefthook run pre-push --all-files
+      - uses: actions/cache@v6.1.0
+        with:
+          path: reports/stryker-incremental.json
+          key: >-
+            stryker-${{ runner.os }}-${{
+              hashFiles(
+                'src/**',
+                'test/**',
+                'stryker.config.json',
+                'vitest.config.ts',
+                'tsconfig.json',
+                'pnpm-lock.yaml',
+                'package.json'
+              )
+            }}
+          restore-keys: stryker-${{ runner.os }}-
+      - run: pnpm stryker run
+        env:
+          STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}

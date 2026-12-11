@@ -4,8 +4,7 @@
 # yamllint disable rule:line-length
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
-trustPolicyExclude:
-  - tsrs@0.25.0-ts7.1.0-beta
+trustPolicyExcludePrune: true
 minimumReleaseAge: 1440
 nodeLinker: isolated
 shamefullyHoist: false

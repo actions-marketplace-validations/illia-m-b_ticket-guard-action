@@ -4,6 +4,15 @@
 [default]
 locale = "en-us"
 
+[default.extend-identifiers]
+minimumReleaseAgeBehaviour = "minimumReleaseAgeBehaviour"
+
 [files]
-extend-exclude = [".git/", "CHANGELOG.md", "pnpm-lock.yaml", "pylock.toml"]
+extend-exclude = [
+  ".git/",
+  ".github/workflows/actions.lock",
+  "CHANGELOG.md",
+  "pnpm-lock.yaml",
+  "pylock.toml",
+]
 ignore-hidden = false

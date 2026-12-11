@@ -25,6 +25,12 @@ pre-commit:
     - name: yamllint
       glob: '**/*.{yml,yaml}'
       run: pnpm exec yamllint {staged_files}
+    - name: actions-lock
+      glob: '.github/workflows/**'
+      run: |
+        if command -v gh >/dev/null 2>&1 && gh extension list 2>/dev/null | grep -q gh-actions-lock; then
+          gh actions-lock --verify-local
+        fi
     - name: lint-md
       glob: '**/*.md'
       run: pnpm lint:md --no-globs {staged_files}
@@ -41,6 +47,8 @@ pre-push:
       group:
         parallel: true
         jobs:
+          - name: typos
+            run: pnpm typos
           - name: lint-agents
             run: pnpm lint:agents
           - name: lint-md-ck
